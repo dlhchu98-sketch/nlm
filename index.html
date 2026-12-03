@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NLP Trong Kỷ Nguyên Số — Hiểu Rõ AI & Thực Nghiệm PhoBERT</title>
+  <meta name="description" content="Trang web tương tác giúp bạn hiểu rõ Xử lý ngôn ngữ tự nhiên (NLP) trong kỷ nguyên số, xem mô hình AI làm gì qua từng bước, kèm video câu chuyện 7.5 phút và phòng thí nghiệm PhoBERT." />
+  <style>
+:root {
+  --bg: #060a14;
+  --bg-alt: #0b1222;
+  --surface: rgba(16, 24, 44, 0.84);
+  --surface-strong: #111c33;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --gold: #fbbf24;
+  --pos: #10b981;
+  --neg: #f43f5e;
+  --neu: #60a5fa;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.62;
+  overflow-x: hidden;
+}
+
+.bg-orb { position: fixed; border-radius: 50%; filter: blur(120px); opacity: 0.2; pointer-events: none; z-index: -1; }
+.orb-1 { width: 540px; height: 540px; background: #0ea5e9; top: -180px; left: -120px; }
+.orb-2 { width: 500px; height: 500px; background: #6366f1; bottom: -160px; right: -120px; }
+
+.container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+/* NAVBAR */
+.navbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(6, 10, 20, 0.86);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 1.05rem; }
+.brand-dot { width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--gold)); box-shadow: 0 0 12px var(--accent); }
+.nav-links { display: flex; gap: 20px; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+.nav-links a:hover { color: #fff; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px; font-weight: 600; font-size: 0.92rem;
+  cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: all 0.2s;
+}
+.btn-sm { padding: 8px 14px; font-size: 0.84rem; }
+.btn-primary { background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(56, 189, 248, 0.38); }
+.btn-outline { background: rgba(255,255,255,0.04); color: #fff; border-color: var(--border); }
+.btn-outline:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); }
+.btn-ghost { background: transparent; color: var(--accent); border-color: rgba(56, 189, 248, 0.3); }
+.btn-ghost:hover { background: rgba(56, 189, 248, 0.12); }
+
+/* HERO */
+.hero { padding: 52px 0 48px; text-align: center; }
+.hero-badge {
+  display: inline-block; padding: 6px 16px; border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.32);
+  color: var(--accent); font-size: 0.84rem; font-weight: 600; margin-bottom: 16px;
+}
+.hero h1 { font-size: clamp(2rem, 4.3vw, 3.2rem); line-height: 1.18; margin-bottom: 14px; color: #fff; }
+.gradient-text { background: linear-gradient(90deg, #38bdf8, #a5b4fc, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.hero-sub { max-width: 780px; margin: 0 auto 24px; color: var(--muted); font-size: 1.02rem; }
+.hero-sub strong { color: #fff; }
+
+/* GUIDE STRIP */
+.guide-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px; margin: 0 auto 26px; text-align: left;
+}
+.guide-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+  text-decoration: none; color: var(--text); transition: border-color 0.2s, transform 0.2s;
+}
+.guide-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+.guide-step {
+  font-size: 0.78rem; font-weight: 800; color: var(--gold);
+  background: rgba(251, 191, 36, 0.14); padding: 4px 8px; border-radius: 8px;
+}
+.guide-item strong { display: block; color: #fff; font-size: 0.92rem; }
+.guide-item span:last-child { font-size: 0.8rem; color: var(--muted); }
+
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 28px; }
+
+/* THEATER + LIVE COMPANION */
+.theater-layout {
+  display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; align-items: stretch; text-align: left;
+}
+.theater-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  display: flex; flex-direction: column;
+}
+.video-wrapper { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.video-wrapper video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.chapter-bar { padding: 16px 18px; border-top: 1px solid var(--border); background: rgba(10, 15, 28, 0.92); }
+.chapter-bar-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+.chapter-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+.chapter-btn {
+  padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.03); color: var(--text); font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+}
+.chapter-btn:hover, .chapter-btn.active { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #fff; }
+
+.companion-card {
+  background: linear-gradient(160deg, rgba(17, 28, 51, 0.92), rgba(11, 18, 34, 0.96));
+  border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 20px; padding: 22px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.companion-top { display: flex; align-items: center; gap: 8px; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; }
+.companion-tag { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; color: var(--gold); }
+.companion-card h3 { font-size: 1.32rem; color: #fff; line-height: 1.3; }
+.companion-summary { font-size: 0.92rem; color: var(--text); }
+.companion-box {
+  background: rgba(6, 10, 20, 0.6); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+}
+.companion-box-label { font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.companion-box p { font-size: 0.86rem; color: var(--muted); }
+.companion-nav { margin-top: auto; display: flex; justify-content: space-between; gap: 10px; padding-top: 8px; }
+
+/* SECTIONS */
+.section { padding: 72px 0; }
+.section-alt { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.section-head { text-align: center; max-width: 760px; margin: 0 auto 38px; }
+.eyebrow { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 8px; text-transform: uppercase; }
+.section-head h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); color: #fff; margin-bottom: 10px; }
+.section-head h3 { font-size: 1.45rem; color: #fff; margin-bottom: 8px; }
+.section-head p { color: var(--muted); }
+.section-head strong { color: #fff; }
+code { background: rgba(56,189,248,0.12); color: var(--accent); padding: 2px 6px; border-radius: 6px; font-size: 0.9em; }
+
+/* CHƯƠNG 2 INTERACTIVE APPS */
+.apps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; }
+.app-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; cursor: pointer; text-align: left; color: var(--text);
+  transition: all 0.22s; display: flex; flex-direction: column; gap: 6px; position: relative;
+}
+.app-card:hover { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-3px); }
+.app-card.active {
+  background: linear-gradient(145deg, rgba(14, 165, 233, 0.16), rgba(99, 102, 241, 0.18));
+  border-color: var(--accent); box-shadow: 0 10px 28px rgba(56, 189, 248, 0.2);
+}
+.app-icon { font-size: 1.75rem; }
+.app-card h3 { font-size: 1.02rem; color: #fff; }
+.app-card p { font-size: 0.85rem; color: var(--muted); }
+.app-cta { margin-top: auto; padding-top: 8px; font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+
+.app-detail-panel {
+  margin-top: 24px; padding: 26px; border-radius: 20px;
+  background: var(--surface-strong); border: 1px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  animation: fadeSlide 0.28s ease;
+}
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.app-detail-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.app-detail-title-wrap { display: flex; align-items: center; gap: 14px; }
+.app-detail-icon { font-size: 2.3rem; background: rgba(56, 189, 248, 0.14); width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; }
+.app-detail-kicker { font-size: 0.74rem; font-weight: 800; color: var(--gold); letter-spacing: 0.08em; }
+.app-detail-header h3 { font-size: 1.4rem; color: #fff; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tech-tag { padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35); }
+.app-detail-explain { font-size: 0.96rem; color: var(--text); margin-bottom: 18px; }
+
+.io-flow { display: grid; grid-template-columns: 1fr auto 1.2fr auto 1fr; gap: 12px; align-items: stretch; margin-bottom: 18px; }
+.io-box { padding: 15px; border-radius: 14px; background: rgba(6, 10, 20, 0.72); border: 1px solid var(--border); }
+.io-ai { border-color: rgba(56, 189, 248, 0.4); background: rgba(14, 165, 233, 0.08); }
+.io-output { border-color: rgba(16, 185, 129, 0.38); background: rgba(16, 185, 129, 0.07); }
+.io-label { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 6px; }
+.io-ai .io-label { color: var(--accent); }
+.io-output .io-label { color: #34d399; }
+.io-content { font-size: 0.88rem; color: #fff; }
+.io-arrow { display: grid; place-items: center; color: var(--accent); font-size: 1.3rem; font-weight: 800; }
+.app-detail-footer { padding: 12px 16px; border-radius: 12px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.25); font-size: 0.9rem; color: #fef3c7; }
+
+/* CHƯƠNG 3: AI MODEL BLUEPRINT */
+.arch-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 22px; }
+.arch-tab {
+  padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.arch-tab.active, .arch-tab:hover { background: rgba(99, 102, 241, 0.24); border-color: var(--accent-2); color: #fff; }
+
+.arch-blueprint {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: 26px; margin-bottom: 26px;
+}
+.arch-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.arch-top h3 { font-size: 1.35rem; color: #fff; }
+.badge { display: inline-block; font-size: 0.78rem; padding: 4px 12px; border-radius: 999px; background: rgba(56,189,248,0.16); color: var(--accent); font-weight: 700; }
+.arch-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.arch-box { background: rgba(6, 10, 20, 0.65); border: 1px solid var(--border); border-radius: 14px; padding: 15px; }
+.arch-box-title { font-size: 0.78rem; font-weight: 800; color: var(--gold); margin-bottom: 6px; text-transform: uppercase; }
+.arch-box p { font-size: 0.88rem; color: var(--text); }
+
+.formula-card {
+  padding: 24px; border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(99, 102, 241, 0.14));
+  border: 1px solid rgba(56, 189, 248, 0.3); text-align: center; margin-bottom: 48px;
+}
+.formula-label { font-size: 0.84rem; color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+.formula-math { font-size: clamp(1.1rem, 2.4vw, 1.55rem); font-family: Georgia, serif; color: #fff; margin-bottom: 10px; }
+.formula-note { font-size: 0.9rem; color: var(--muted); max-width: 780px; margin: 0 auto; }
+
+/* 6-STEP PIPELINE SIMULATOR */
+.pipeline-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.pipe-btn {
+  padding: 12px 10px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer; text-align: left; transition: all 0.2s;
+}
+.pipe-btn strong { display: block; font-size: 0.86rem; color: #fff; }
+.pipe-btn span { font-size: 0.74rem; color: var(--muted); }
+.pipe-btn.active, .pipe-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.16); }
+.pipeline-stage {
+  background: var(--surface-strong); border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 18px; padding: 22px; display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: center;
+}
+.pipe-code {
+  background: #050811; border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; font-family: Consolas, monospace; font-size: 0.88rem; color: #7dd3fc; overflow-x: auto;
+}
+
+/* LAB */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+.lab-tester-card { background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; }
+.tester-row { display: flex; gap: 10px; margin: 14px 0 12px; flex-wrap: wrap; }
+.tester-row input { flex: 1; min-width: 240px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: rgba(6, 10, 20, 0.85); color: #fff; font-size: 0.96rem; }
+.tester-row input:focus { outline: none; border-color: var(--accent); }
+.quick-prompts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); }
+.chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--text); font-size: 0.82rem; cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: #fff; }
+.live-result { margin-top: 16px; padding: 16px; border-radius: 12px; background: rgba(6, 10, 20, 0.75); border: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.hidden { display: none !important; }
+
+.lab-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+.card-header-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; }
+
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+.pill-POS { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.pill-NEG { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+.pill-NEU { background: rgba(96, 165, 250, 0.18); color: #93c5fd; }
+
+.charts-col { display: flex; flex-direction: column; gap: 20px; }
+.cm-grid { display: grid; grid-template-columns: 56px repeat(3, 1fr); gap: 6px; margin-top: 14px; text-align: center; }
+.cm-head { font-size: 0.78rem; color: var(--muted); font-weight: 700; padding: 6px 0; }
+.cm-cell { padding: 16px 8px; border-radius: 10px; font-weight: 800; font-size: 1.05rem; border: 1px solid var(--border); }
+.bar-chart { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.bar-row { display: grid; grid-template-columns: 54px 1fr 48px; align-items: center; gap: 10px; font-size: 0.88rem; }
+.bar-track { height: 14px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; }
+
+/* GALLERY & REFS */
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.story-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform 0.22s, border-color 0.22s; }
+.story-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.story-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.story-card-body { padding: 13px 15px; }
+.story-card-tag { font-size: 0.74rem; color: var(--gold); font-weight: 700; }
+.story-card-title { font-size: 0.96rem; color: #fff; font-weight: 700; margin: 3px 0; }
+.story-card-desc { font-size: 0.82rem; color: var(--muted); }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.clean-list { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 14px; font-size: 0.92rem; color: var(--muted); }
+.clean-list strong { color: #fff; }
+.ref-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.ref-item { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); text-decoration: none; color: #fff; transition: border-color 0.2s; }
+.ref-item:hover { border-color: var(--accent); }
+.ref-item span { font-size: 0.82rem; color: var(--muted); }
+
+.footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 0.88rem; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.footer-links { display: flex; gap: 18px; }
+.footer-links a { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 960px) {
+  .nav-links { display: none; }
+  .theater-layout, .lab-grid, .two-col, .pipeline-stage { grid-template-columns: 1fr; }
+  .io-flow { grid-template-columns: 1fr; }
+  .io-arrow { transform: rotate(90deg); }
+}
+
+</style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot"></span>
+        <span>NLP <strong>Kỷ Nguyên Số</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#overview">Bạn Đang Xem Gì?</a>
+        <a href="#video-story">Video 7.5 Phút</a>
+        <a href="#applications">Chương 2: 8 Ứng Dụng</a>
+        <a href="#deep-learning">Mô Hình AI Làm Gì?</a>
+        <a href="#phobert-lab">Thực Nghiệm PhoBERT</a>
+      </nav>
+      <a href="https://files.catbox.moe/brl2yj.mp4" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+        ▶ Mở Video MP4
+      </a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO + LIVE STORY THEATER -->
+    <section id="video-story" class="hero">
+      <div class="container">
+        <div class="hero-badge">✨ Khám Phá Trí Tuệ Nhân Tạo & Ngôn Ngữ Trong Kỷ Nguyên Số</div>
+        <h1>Hiểu Trọn Vẹn <span class="gradient-text">NLP Trong Kỷ Nguyên Số</span><br />Qua Câu Chuyện & Tương Tác Trực Quan</h1>
+        <p class="hero-sub">
+          <strong>NLP (Xử lý Ngôn ngữ Tự nhiên)</strong> là công nghệ giúp máy tính <em>đọc, hiểu cảm xúc, dịch thuật và trò chuyện</em> bằng ngôn ngữ con người. Hãy xem video câu chuyện 7.5 phút bên dưới hoặc bấm trực tiếp vào từng mục để thấy <strong>mô hình AI thực sự làm gì bên trong</strong>.
+        </p>
+
+        <!-- Quick Orientation Strip -->
+        <div id="overview" class="guide-strip">
+          <a href="#video-story" class="guide-item">
+            <span class="guide-step">01</span>
+            <div>
+              <strong>Xem Video 7.5 Phút</strong>
+              <span>12 chương kể chuyện có giọng đọc & phụ đề</span>
+            </div>
+          </a>
+          <a href="#applications" class="guide-item">
+            <span class="guide-step">02</span>
+            <div>
+              <strong>Bấm Khám Phá 8 Ứng Dụng</strong>
+              <span>Bấm từng thẻ để xem ví dụ Input → AI → Output</span>
+            </div>
+          </a>
+          <a href="#deep-learning" class="guide-item">
+            <span class="guide-step">03</span>
+            <div>
+              <strong>Xem Mô Hình AI Làm Gì</strong>
+              <span>CNN, RNN, LSTM, Transformer, BERT, GPT & 6 bước xử lý</span>
+            </div>
+          </a>
+          <a href="#phobert-lab" class="guide-item">
+            <span class="guide-step">04</span>
+            <div>
+              <strong>Thử Nghiệm PhoBERT</strong>
+              <span>Gõ câu tiếng Việt, xem dự đoán & xuất file CSV</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="hero-actions">
+          <button id="btnPlayStory" class="btn btn-primary">▶ Phát Video Câu Chuyện (7.5 Phút)</button>
+          <a href="https://files.catbox.moe/brl2yj.mp4" target="_blank" rel="noopener" class="btn btn-outline">🔗 Mở / Tải Video Công Khai (.mp4)</a>
+          <a href="https://github.com/dlhchu98-sketch/nlm" target="_blank" rel="noopener" class="btn btn-ghost">💻 Kho Mã Nguồn GitHub</a>
+        </div>
+
+        <!-- Theater + Live Companion -->
+        <div class="theater-layout">
+          <div class="theater-card">
+            <div class="video-wrapper">
+              <video id="storyVideo" controls preload="metadata" poster="https://files.catbox.moe/xinecx.jpg">
+                <source src="https://files.catbox.moe/brl2yj.mp4" type="video/mp4" />
+                <source src="NLP_Trong_Ky_Nguyen_So.mp4" type="video/mp4" />
+                Trình duyệt của bạn không hỗ trợ phát video HTML5.
+              </video>
+            </div>
+            <div class="chapter-bar">
+              <div class="chapter-bar-label">Chọn chương bất kỳ (video & phần giải thích bên cạnh sẽ tự đồng bộ):</div>
+              <div id="chapterButtons" class="chapter-buttons"></div>
+            </div>
+          </div>
+
+          <aside class="companion-card" aria-live="polite">
+            <div class="companion-top">
+              <span class="live-dot"></span>
+              <span id="compTag" class="companion-tag">ĐANG XEM • CHƯƠNG 1 / 12</span>
+            </div>
+            <h3 id="compTitle">Khởi Nguồn Ngôn Ngữ Số</h3>
+            <p id="compSummary" class="companion-summary"></p>
+            <div class="companion-box">
+              <div class="companion-box-label">🎯 Ý nghĩa trong kỷ nguyên số</div>
+              <p id="compImpact"></p>
+            </div>
+            <div class="companion-box">
+              <div class="companion-box-label">🤖 Mô hình / Công nghệ chính</div>
+              <p id="compTech"></p>
+            </div>
+            <div class="companion-nav">
+              <button id="btnPrevChapter" class="btn btn-outline btn-sm">← Chương trước</button>
+              <button id="btnNextChapter" class="btn btn-primary btn-sm">Chương tiếp →</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 2: INTERACTIVE CLICK-TO-REVEAL 8 APPLICATIONS -->
+    <section id="applications" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">CHƯƠNG 2 • NHỊP SỐNG SỐ (TƯƠNG TÁC)</span>
+          <h2>8 Ứng Dụng NLP Trong Đời Sống Hiện Đại</h2>
+          <p><strong>Bấm vào từng thẻ bên dưới</strong> — nội dung giải thích chi tiết cách AI vận hành và ví dụ thực tế sẽ hiển thị ngay lập tức!</p>
+        </div>
+
+        <div class="apps-grid" id="appsGrid"></div>
+
+        <!-- Click-to-reveal interactive inspector -->
+        <div id="appDetailPanel" class="app-detail-panel" aria-live="polite">
+          <div class="app-detail-header">
+            <div class="app-detail-title-wrap">
+              <span id="appDetailIcon" class="app-detail-icon">💬</span>
+              <div>
+                <div class="app-detail-kicker">ĐANG KHÁM PHÁ ỨNG DỤNG</div>
+                <h3 id="appDetailName">Chatbot & Trợ lý ảo</h3>
+              </div>
+            </div>
+            <div id="appDetailTags" class="tag-row"></div>
+          </div>
+
+          <p id="appDetailExplain" class="app-detail-explain"></p>
+
+          <div class="io-flow">
+            <div class="io-box io-input">
+              <div class="io-label">1. ĐẦU VÀO (NGƯỜI DÙNG)</div>
+              <div id="appDetailInput" class="io-content"></div>
+            </div>
+            <div class="io-arrow">➔</div>
+            <div class="io-box io-ai">
+              <div class="io-label">2. MÔ HÌNH AI LÀM GÌ?</div>
+              <div id="appDetailProcess" class="io-content"></div>
+            </div>
+            <div class="io-arrow">➔</div>
+            <div class="io-box io-output">
+              <div class="io-label">3. KẾT QUẢ ĐẦU RA</div>
+              <div id="appDetailOutput" class="io-content"></div>
+            </div>
+          </div>
+
+          <div class="app-detail-footer">
+            <strong>🌍 Giá trị trong kỷ nguyên số:</strong> <span id="appDetailValue"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 3: WHAT AI MODELS DO + 6-STEP PIPELINE SIMULATOR -->
+    <section id="deep-learning" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">CHƯƠNG 3 • MÔ HÌNH AI HOẠT ĐỘNG NHƯ THẾ NÀO?</span>
+          <h2>Mô Hình AI Làm Gì Trong NLP?</h2>
+          <p>Chọn từng kiến trúc Học sâu để xem rõ <strong>đầu vào, cơ chế xử lý bên trong, đầu ra và ứng dụng thực tế</strong> của mỗi mô hình.</p>
+        </div>
+
+        <div class="arch-tabs" id="archTabs"></div>
+        <div class="arch-blueprint" id="archDetail"></div>
+
+        <!-- Attention Formula -->
+        <div class="formula-card">
+          <div class="formula-label">Cơ chế cốt lõi của Transformer — Scaled Dot-Product Attention</div>
+          <div class="formula-math">
+            Attention(<em>Q</em>, <em>K</em>, <em>V</em>) = softmax( <em>QK</em><sup>T</sup> / √<em>d<sub>k</sub></em> ) · <em>V</em>
+          </div>
+          <p class="formula-note">
+            <strong>Hiểu đơn giản:</strong> <em>Q (Query)</em> là từ đang cần tìm thông tin, <em>K (Key)</em> là nhãn của các từ khác trong câu, còn <em>V (Value)</em> là nội dung mang theo. Nhờ đó AI biết từ nào liên quan chặt chẽ với từ nào ngay cả khi đứng xa nhau!
+          </p>
+        </div>
+
+        <!-- Interactive 6-Step NLP Pipeline -->
+        <div class="pipeline-section">
+          <div class="section-head" style="margin-bottom: 24px;">
+            <span class="eyebrow">MÔ PHỎNG TRỰC QUAN 6 BƯỚC</span>
+            <h3>Một Câu Tiếng Việt Đi Qua Mô Hình AI Như Thế Nào?</h3>
+            <p>Bấm vào từng bước từ 1 đến 6 để xem dữ liệu biến đổi theo thời gian thực.</p>
+          </div>
+          <div class="pipeline-steps" id="pipelineSteps"></div>
+          <div class="pipeline-stage" id="pipelineStage"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHƯƠNG 4 & 5: PHOBERT INTERACTIVE LAB -->
+    <section id="phobert-lab" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">CHƯƠNG 4 & 5 • THỰC NGHIỆM TIẾNG VIỆT</span>
+          <h2>Phòng Thí Nghiệm Phân Tích Cảm Xúc PhoBERT</h2>
+          <p>Trải nghiệm trực tiếp bài thực hành từ <code>NLP_Deep_Learning.ipynb</code>: nhập câu tiếng Việt, xem 12 câu mẫu, ma trận nhầm lẫn và xuất kết quả CSV.</p>
+        </div>
+
+        <div class="lab-tester-card">
+          <h3>🧪 Thử Nghiệm Nhập Câu Tiếng Việt Trực Tiếp</h3>
+          <p class="muted">Nhập một nhận xét bất kỳ để xem mô hình phân loại <strong>POS (Tích cực)</strong>, <strong>NEG (Tiêu cực)</strong> hay <strong>NEU (Trung lập)</strong>.</p>
+          <div class="tester-row">
+            <input type="text" id="liveInput" placeholder="Nhập câu tiếng Việt... Ví dụ: Giao hàng nhanh, chất lượng tuyệt vời!" />
+            <button id="btnAnalyze" class="btn btn-primary">Phân Tích Ngay</button>
+          </div>
+          <div class="quick-prompts">
+            <span>Bấm thử nhanh:</span>
+            <button class="chip" data-text="Sản phẩm rất tốt, tôi rất hài lòng">Sản phẩm rất tốt, tôi rất hài lòng</button>
+            <button class="chip" data-text="Dịch vụ quá tệ, giao hàng quá chậm">Dịch vụ quá tệ, giao hàng quá chậm</button>
+            <button class="chip" data-text="Cửa hàng mở cửa lúc tám giờ">Cửa hàng mở cửa lúc tám giờ</button>
+          </div>
+          <div id="liveResult" class="live-result hidden"></div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3>📋 Tập Dữ Liệu 12 Câu Minh Họa</h3>
+                <p class="muted">So sánh Nhãn thật vs Dự đoán của PhoBERT</p>
+              </div>
+              <button id="btnExportCsv" class="btn btn-outline btn-sm">⬇ Xuất ket_qua_nlp.csv</button>
+            </div>
+            <div class="table-wrap">
+              <table id="samplesTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Văn bản tiếng Việt</th>
+                    <th>Nhãn thật</th>
+                    <th>Dự đoán</th>
+                    <th>Tin cậy</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="charts-col">
+            <div class="card">
+              <h3>🟦 Ma Trận Nhầm Lẫn (Confusion Matrix)</h3>
+              <p class="muted">Độ chính xác tập minh họa: <strong>100% (Macro-F1 = 1.00)</strong></p>
+              <div id="confusionMatrix" class="cm-grid"></div>
+            </div>
+            <div class="card">
+              <h3>📊 Phân Bố Cảm Xúc Dự Đoán</h3>
+              <div id="barChart" class="bar-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORYBOARD GALLERY & CONCLUSION -->
+    <section id="achievements" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">12 KHUNG HÌNH CÂU CHUYỆN</span>
+          <h2>Toàn Cảnh 12 Chương Video NLP</h2>
+          <p>Bấm vào bất kỳ khung hình nào để nhảy thẳng đến đúng đoạn đó trong video 7.5 phút.</p>
+        </div>
+        <div class="gallery-grid" id="storyboardGallery"></div>
+
+        <div class="two-col" style="margin-top: 48px;">
+          <div class="card">
+            <span class="eyebrow">NHẬN XÉT & TƯƠNG LAI</span>
+            <h3>Thách Thức & Xu Hướng Kỷ Nguyên Số</h3>
+            <ul class="clean-list">
+              <li><strong>Ưu điểm:</strong> Học sâu tự động học đặc trưng và ngữ cảnh ngôn ngữ mà không cần viết luật thủ công.</li>
+              <li><strong>Thách thức:</strong> Chi phí tính toán cao, thiên kiến dữ liệu (bias), bảo mật thông tin và bài toán tách từ tiếng Việt cho PhoBERT.</li>
+              <li><strong>Lưu ý khoa học:</strong> Tập 12 câu chỉ dùng minh họa quy trình, cần tập dữ liệu lớn để đánh giá tổng quát.</li>
+              <li><strong>Xu hướng mới:</strong> LLM, RAG, AI đa phương thức (Multimodal AI) và Tác nhân AI (AI Agents).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="eyebrow">TÀI LIỆU THAM KHẢO</span>
+            <h3>Nguồn Học Thuật & Liên Kết Dự Án</h3>
+            <div class="ref-list">
+              <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" class="ref-item">
+                <strong>Attention Is All You Need (2017)</strong>
+                <span>Vaswani et al. — Kiến trúc Transformer</span>
+              </a>
+              <a href="https://arxiv.org/abs/2003.00744" target="_blank" rel="noopener" class="ref-item">
+                <strong>PhoBERT (2020)</strong>
+                <span>Pre-trained language models for Vietnamese</span>
+              </a>
+              <a href="https://huggingface.co/wonrax/phobert-base-vietnamese-sentiment" target="_blank" rel="noopener" class="ref-item">
+                <strong>wonrax/phobert-base-vietnamese-sentiment</strong>
+                <span>Mô hình thực hành trên Hugging Face</span>
+              </a>
+              <a href="https://github.com/dlhchu98-sketch/nlm" target="_blank" rel="noopener" class="ref-item">
+                <strong>GitHub Repository: dlhchu98-sketch/nlm</strong>
+                <span>Mã nguồn giao diện web & tài liệu dự án</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 <strong>NLP Trong Kỷ Nguyên Số</strong> — Giao diện tương tác, Video 7.5 phút & Thực nghiệm PhoBERT</div>
+      <div class="footer-links">
+        <a href="https://files.catbox.moe/brl2yj.mp4" target="_blank" rel="noopener">Link Video MP4 (7.5 Phút)</a>
+        <a href="https://github.com/dlhchu98-sketch/nlm" target="_blank" rel="noopener">GitHub</a>
+        <a href="#top">Lên đầu trang ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+const CHAPTERS = [
+  {
+    id: 1, time: 0, tag: 'CHƯƠNG 1', title: 'Khởi Nguồn Ngôn Ngữ Số',
+    desc: 'Giấc mơ giúp máy tính lắng nghe, phân tích và thấu hiểu ngôn ngữ con người.',
+    impact: 'Biến hàng tỷ văn bản, tin nhắn và tài liệu rời rạc thành tri thức mà máy tính có thể hiểu và hành động.',
+    tech: 'NLP (Natural Language Processing) & Học sâu (Deep Learning)',
+    img: 'https://files.catbox.moe/xinecx.jpg'
+  },
+  {
+    id: 2, time: 34, tag: 'CHƯƠNG 2', title: 'Ứng Dụng Đời Sống',
+    desc: 'Chatbot, dịch máy Google Translate/DeepL, phân tích cảm xúc và giáo dục.',
+    impact: 'Giúp doanh nghiệp hỗ trợ 24/7, xóa nhòa rào cản ngôn ngữ và cá nhân hóa việc học.',
+    tech: 'Chatbot LLM, Neural Machine Translation, Sentiment Analysis',
+    img: 'https://files.catbox.moe/jod899.jpg'
+  },
+  {
+    id: 3, time: 71, tag: 'CHƯƠNG 3', title: 'Sức Mạnh Đa Lĩnh Vực',
+    desc: 'Y tế trích xuất bệnh án, phân tích tài chính, tóm tắt và tìm kiếm ngữ nghĩa.',
+    impact: 'Tiết kiệm hàng nghìn giờ đọc tài liệu chuyên ngành, phát hiện sớm rủi ro tài chính và hỗ trợ bác sĩ.',
+    tech: 'Named Entity Recognition (NER), Summarization, Semantic Search',
+    img: 'https://files.catbox.moe/prg6ja.jpg'
+  },
+  {
+    id: 4, time: 108, tag: 'CHƯƠNG 4', title: 'Buổi Đầu Học Sâu',
+    desc: 'Mạng CNN học đặc trưng cục bộ và mạng hồi quy RNN đọc văn bản tuần tự.',
+    impact: 'Chấm dứt thời kỳ viết luật ngữ pháp thủ công; máy tính bắt đầu tự học quy luật từ dữ liệu.',
+    tech: 'CNN (1D Convolution) & RNN (Hidden State)',
+    img: 'https://files.catbox.moe/vprnev.jpg'
+  },
+  {
+    id: 5, time: 144, tag: 'CHƯƠNG 5', title: 'LSTM & GRU Cổng Nhớ',
+    desc: 'Cơ chế cổng quên, cổng nhập và cổng xuất duy trì ngữ cảnh câu dài.',
+    impact: 'Giúp AI nhớ được chủ ngữ ở đầu đoạn văn dài mà không bị “quên” như RNN truyền thống.',
+    tech: 'LSTM (Long Short-Term Memory) & GRU (Gated Recurrent Unit)',
+    img: 'https://files.catbox.moe/xhl6bk.jpg'
+  },
+  {
+    id: 6, time: 181, tag: 'CHƯƠNG 6', title: 'Transformer & Attention',
+    desc: 'Bước ngoặt 2017 với cơ chế Self-Attention học quan hệ song song giữa các token.',
+    impact: 'Cho phép huấn luyện song song trên GPU quy mô lớn, tạo nền móng cho toàn bộ kỷ nguyên AI tạo sinh.',
+    tech: 'Transformer • Attention(Q,K,V) = softmax(QKᵀ/√dₖ)V',
+    img: 'https://files.catbox.moe/9z1j39.jpg'
+  },
+  {
+    id: 7, time: 221, tag: 'CHƯƠNG 7', title: 'BERT, PhoBERT & GPT',
+    desc: 'Hai nhánh vĩ đại: Encoder hiểu ngữ cảnh hai chiều và Decoder sinh ngôn ngữ.',
+    impact: 'PhoBERT giúp tiếng Việt có mô hình hiểu ngôn ngữ chính xác cao; GPT mở ra làn sóng trợ lý AI toàn cầu.',
+    tech: 'BERT / PhoBERT (Encoder) & GPT (Autoregressive Decoder)',
+    img: 'https://files.catbox.moe/sif4du.jpg'
+  },
+  {
+    id: 8, time: 256, tag: 'CHƯƠNG 8', title: 'Quy Trình 6 Bước NLP',
+    desc: 'Thu thập dữ liệu → Tiền xử lý → Tokenization → Học sâu → Dự đoán → Đánh giá.',
+    impact: 'Chuẩn hóa cách xây dựng bất kỳ bài toán AI xử lý văn bản nào từ phòng lab ra thực tế.',
+    tech: 'Hugging Face Pipeline, Tokenizer, PyTorch',
+    img: 'https://files.catbox.moe/w3jt0x.jpg'
+  },
+  {
+    id: 9, time: 292, tag: 'CHƯƠNG 9', title: 'Thực Hành PhoBERT',
+    desc: 'Phân tích cảm xúc 12 câu tiếng Việt thành Tích cực (POS), Tiêu cực (NEG) và Trung lập (NEU).',
+    impact: 'Minh họa cách dùng mô hình tinh chỉnh sẵn (pre-trained) để suy luận ngay không cần huấn luyện từ đầu.',
+    tech: 'wonrax/phobert-base-vietnamese-sentiment',
+    img: 'https://files.catbox.moe/65bf19.jpg'
+  },
+  {
+    id: 10, time: 331, tag: 'CHƯƠNG 10', title: 'Thước Đo Khoa Học',
+    desc: 'Accuracy, Precision, Recall, Macro-F1, Ma trận nhầm lẫn và xuất file CSV.',
+    impact: 'Đo lường khách quan điểm mạnh/yếu của mô hình thay vì đánh giá cảm tính.',
+    tech: 'scikit-learn classification_report, ConfusionMatrixDisplay',
+    img: 'https://files.catbox.moe/azc440.jpg'
+  },
+  {
+    id: 11, time: 370, tag: 'CHƯƠNG 11', title: 'Thách Thức Thực Tế',
+    desc: 'Chi phí tính toán, thiên kiến dữ liệu, bảo mật và tách từ tiếng Việt.',
+    impact: 'Nhắc nhở rằng AI luôn cần kiểm chứng, tách từ tiếng Việt đúng ngữ cảnh và bảo vệ quyền riêng tư.',
+    tech: 'AI Ethics, Privacy, Vietnamese Word Segmentation',
+    img: 'https://files.catbox.moe/azc440.jpg'
+  },
+  {
+    id: 12, time: 410, tag: 'CHƯƠNG 12', title: 'Tương Lai Kỷ Nguyên Số',
+    desc: 'LLM, RAG, AI đa phương thức và Tác nhân AI đồng hành cùng nhân loại.',
+    impact: 'AI không thay thế con người mà khuếch đại tốc độ học tập, nghiên cứu và sáng tạo.',
+    tech: 'LLM, RAG, Multimodal AI, Autonomous AI Agents',
+    img: 'https://files.catbox.moe/3m00x3.jpg'
+  }
+];
+
+const APPS = [
+  {
+    icon: '💬',
+    name: 'Chatbot & Trợ lý ảo',
+    short: 'Hỗ trợ khách hàng 24/7, trợ lý học tập và giải đáp tự động.',
+    tags: ['LLM', 'RAG', 'Intent Detection'],
+    explain: 'Chatbot NLP hiểu ý định câu hỏi tự nhiên của người dùng (kể cả viết tắt, sai chính tả), tra cứu kho tri thức và sinh ra câu trả lời mạch lạc theo ngữ cảnh hội thoại.',
+    input: '“Đơn hàng #VN204 của mình đặt hôm qua khi nào giao tới Hà Nội vậy shop?”',
+    process: 'AI nhận diện ý định [Tra cứu vận đơn], trích xuất thực thể [#VN204, Hà Nội], truy vấn dữ liệu đơn hàng và tổng hợp câu trả lời tự nhiên.',
+    output: '“Đơn #VN204 đang ở kho Hà Nội và dự kiến giao trước 17:00 hôm nay ạ!”',
+    value: 'Giảm hơn 70% thời gian chờ đợi của khách hàng và hỗ trợ học tập 1-kèm-1 mọi lúc.'
+  },
+  {
+    icon: '🌍',
+    name: 'Dịch máy (MT)',
+    short: 'Google Translate, DeepL phá bỏ rào cản ngôn ngữ toàn cầu.',
+    tags: ['Transformer', 'Seq2Seq', 'Cross-lingual'],
+    explain: 'Thay vì dịch từng từ rời rạc, mô hình Transformer đọc toàn bộ câu nguồn để hiểu ngữ cảnh, thành ngữ rồi tái tạo câu dịch tự nhiên ở ngôn ngữ đích.',
+    input: '“Attention is all you need to build modern language models.”',
+    process: 'Encoder mã hóa ngữ nghĩa toàn câu tiếng Anh → Cross-Attention căn chỉnh cụm từ → Decoder sinh câu tiếng Việt mượt mà.',
+    output: '“Cơ chế chú ý là tất cả những gì bạn cần để xây dựng các mô hình ngôn ngữ hiện đại.”',
+    value: 'Giúp sinh viên và doanh nghiệp tiếp cận tri thức quốc tế ngay lập tức.'
+  },
+  {
+    icon: '😊',
+    name: 'Phân tích cảm xúc',
+    short: 'Phân loại đánh giá khách hàng thành Tích cực, Tiêu cực, Trung lập.',
+    tags: ['PhoBERT', 'Classification', 'POS / NEG / NEU'],
+    explain: 'Mô hình đọc hàng nghìn bình luận tiếng Việt mỗi giây, tự động phân loại sắc thái cảm xúc kèm điểm tin cậy để đội ngũ sản phẩm kịp thời cải thiện chất lượng.',
+    input: '“Sản phẩm rất tốt, giao hàng nhanh nhưng hộp hơi móp nhẹ.”',
+    process: 'PhoBERT tách từ tiếng Việt, cân nhắc trọng số giữa cụm khen (“rất tốt”, “nhanh”) và ý chê nhẹ (“hơi móp”) để tính xác suất từng lớp.',
+    output: 'Nhãn: POS (Tích cực) — Độ tin cậy: 88.4% • Gợi ý cải thiện: Khâu đóng gói.',
+    value: 'Biến phản hồi rời rạc trên mạng xã hội & sàn TMĐT thành biểu đồ quyết định kinh doanh.'
+  },
+  {
+    icon: '🎓',
+    name: 'Giáo dục thông minh',
+    short: 'Chấm bài tự động, kiểm tra ngữ pháp và cá nhân hóa lộ trình học.',
+    tags: ['Grammar Check', 'Essay Scoring', 'Tutor AI'],
+    explain: 'NLP kiểm tra lỗi chính tả, cấu trúc ngữ pháp, mạch lập luận trong bài luận và gợi ý cách diễn đạt hay hơn phù hợp trình độ từng người học.',
+    input: '“He go to school yesterday and learn many new knowledges.”',
+    process: 'AI phát hiện sai thì quá khứ (go → went, learn → learned) và danh từ không đếm được (knowledges → knowledge).',
+    output: '“He went to school yesterday and learned a lot of new knowledge.” + Giải thích ngữ pháp.',
+    value: 'Giảm tải chấm bài cho giáo viên và giúp người học nhận phản hồi tức thì.'
+  },
+  {
+    icon: '🏥',
+    name: 'Y tế & Bệnh án',
+    short: 'Trích xuất thông tin bệnh án điện tử, hỗ trợ chẩn đoán lâm sàng.',
+    tags: ['Clinical NER', 'BioBERT', 'Medical NLP'],
+    explain: 'Hồ sơ y tế chứa rất nhiều ghi chú viết tay và văn bản tự do. NLP tự động trích xuất triệu chứng, liều thuốc, tiền sử dị ứng thành dữ liệu có cấu trúc.',
+    input: '“Bệnh nhân nam 45 tuổi, sốt 38.5°C 2 ngày, ho khan, tiền sử dị ứng Penicillin.”',
+    process: 'Mô hình NER y khoa gắn nhãn: [Tuổi: 45], [Triệu chứng: sốt 38.5°C, ho khan], [Cảnh báo dị ứng: Penicillin].',
+    output: 'Hồ sơ chuẩn hóa + Cảnh báo tự động nếu bác sĩ kê thuốc nhóm Beta-lactam.',
+    value: 'Giảm sai sót y khoa và rút ngắn thời gian nhập liệu hành chính cho bác sĩ.'
+  },
+  {
+    icon: '📈',
+    name: 'Tài chính',
+    short: 'Phân tích tin tức thị trường theo thời gian thực, hỗ trợ phát hiện gian lận.',
+    tags: ['FinBERT', 'Real-time News', 'Fraud Detection'],
+    explain: 'Hệ thống NLP đọc báo cáo tài chính, bản tin kinh tế và lịch sử giao dịch để đo lường tâm lý thị trường cũng như phát hiện các dấu hiệu lừa đảo bất thường.',
+    input: '“Doanh thu quý 3 tăng trưởng 32% vượt kỳ vọng, biên lợi nhuận cải thiện mạnh.”',
+    process: 'FinBERT đánh giá sắc thái tin tức tài chính + trích xuất chỉ số tăng trưởng (+32%) để cập nhật điểm tín hiệu cổ phiếu.',
+    output: 'Tín hiệu: Tích cực mạnh (Bullish 0.94) • Rủi ro tin giả: Thấp.',
+    value: 'Hỗ trợ nhà đầu tư và ngân hàng phản ứng nhanh trước biến động thị trường.'
+  },
+  {
+    icon: '📝',
+    name: 'Tóm tắt văn bản',
+    short: 'Rút gọn báo cáo dài, bài báo khoa học thành các ý cốt lõi.',
+    tags: ['BART / T5', 'Abstractive Summary', 'LLM'],
+    explain: 'AI đọc toàn bộ tài liệu dài hàng chục trang, xác định luận điểm chính, số liệu quan trọng và viết lại bản tóm tắt ngắn gọn nhưng vẫn giữ nguyên ý nghĩa.',
+    input: 'Bài báo khoa học dài 15 trang về kiến trúc Transformer và kết quả thực nghiệm...',
+    process: 'Mô hình chấm điểm tầm quan trọng các đoạn văn và tổng hợp lại thành 3 gạch đầu dòng súc tích.',
+    output: '“1) Transformer bỏ RNN nhờ Self-Attention; 2) Huấn luyện nhanh hơn nhiều lần; 3) Đạt kỷ lục dịch máy WMT.”',
+    value: 'Tiết kiệm hàng giờ đọc tài liệu mỗi ngày cho nhà quản lý, sinh viên và nhà nghiên cứu.'
+  },
+  {
+    icon: '🔍',
+    name: 'Tìm kiếm ngữ nghĩa',
+    short: 'Hiểu đúng ý định truy vấn thay vì chỉ khớp từ khóa bề mặt.',
+    tags: ['Embeddings', 'Vector DB', 'Semantic Search'],
+    explain: 'Thay vì chỉ tìm các trang chứa đúng chữ bạn gõ, AI chuyển câu hỏi thành vector ngữ nghĩa để tìm tài liệu có cùng ý nghĩa dù dùng từ đồng nghĩa khác nhau.',
+    input: '“Cách làm máy tính hiểu cảm xúc câu tiếng Việt”',
+    process: 'Chuyển câu hỏi thành vector 768 chiều → Tìm độ tương đồng Cosine gần nhất trong kho tài liệu.',
+    output: 'Trả về ngay bài viết về “PhoBERT & Sentiment Analysis tiếng Việt” dù không trùng từng chữ!',
+    value: 'Nâng cao độ chính xác khi tra cứu tài liệu nội bộ, thương mại điện tử và thư viện số.'
+  }
+];
+
+const ARCHITECTURES = [
+  {
+    key: 'CNN',
+    badge: 'Đặc trưng cục bộ (N-grams)',
+    title: 'CNN — Mạng Nơ-ron Tích Chập Cho Văn Bản',
+    input: 'Ma trận vector từ (Word Embeddings) của câu văn bản.',
+    how: 'Trượt các bộ lọc (kernel) kích thước 2, 3, 4 từ dọc theo câu để bắt nhanh các cụm từ mang sắc thái mạnh như “rất tốt”, “quá tệ”, “không hài lòng”.',
+    output: 'Vector đặc trưng nén (qua Max-Pooling) đưa vào lớp phân loại nhãn.',
+    use: 'Phân loại văn bản nhanh, lọc spam, phát hiện cảm xúc câu ngắn. Hạn chế: khó nắm bắt quan hệ giữa các từ đứng cách xa nhau.'
+  },
+  {
+    key: 'RNN',
+    badge: 'Xử lý tuần tự theo thời gian',
+    title: 'RNN — Mạng Nơ-ron Hồi Quy',
+    input: 'Chuỗi từ đi vào lần lượt từng từ một (t₁ → t₂ → ... → tₙ).',
+    how: 'Ở mỗi bước, RNN kết hợp từ hiện tại với “trạng thái ẩn” (hidden state) từ bước trước để cập nhật trí nhớ về mạch câu.',
+    output: 'Trạng thái ẩn cuối cùng đại diện cho cả câu, hoặc chuỗi nhãn theo từng từ.',
+    use: 'Gắn nhãn từ loại, dự đoán từ tiếp theo trên câu ngắn. Hạn chế: gặp lỗi triệt tiêu đạo hàm nên dễ quên đầu câu khi văn bản dài.'
+  },
+  {
+    key: 'LSTM / GRU',
+    badge: 'Cơ chế cổng nhớ thông minh',
+    title: 'LSTM & GRU — Vượt Qua Giới Hạn Trí Nhớ',
+    input: 'Chuỗi vector từ + Trạng thái bộ nhớ dài hạn (Cell State).',
+    how: 'Dùng 3 cổng toán học: Cổng quên (bỏ thông tin thừa), Cổng nhập (lưu chi tiết mới quan trọng), Cổng xuất (chọn thông tin cần dùng lúc này).',
+    output: 'Biểu diễn ngữ cảnh ổn định hơn nhiều trên câu và đoạn văn dài.',
+    use: 'Dịch máy thế hệ đầu, nhận dạng giọng nói, phân tích chuỗi cảm xúc. Hạn chế: vẫn xử lý tuần tự nên huấn luyện chậm trên dữ liệu khổng lồ.'
+  },
+  {
+    key: 'Transformer',
+    badge: 'Bước ngoặt lịch sử 2017',
+    title: 'Transformer — Kiến Trúc Attention Song Song',
+    input: 'Toàn bộ các token trong câu được nạp vào CÙNG MỘT LÚC kèm mã hóa vị trí.',
+    how: 'Áp dụng Multi-Head Self-Attention: mỗi từ tính điểm liên quan trực tiếp với mọi từ khác trong câu song song trên GPU.',
+    output: 'Biểu diễn ngữ nghĩa cực giàu ngữ cảnh cho từng token.',
+    use: 'Nền tảng của gần như toàn bộ AI ngôn ngữ hiện đại (BERT, PhoBERT, GPT, Gemini, T5). Nhược điểm: tốn bộ nhớ với chuỗi siêu dài.'
+  },
+  {
+    key: 'BERT / PhoBERT',
+    badge: 'Hiểu sâu ngữ cảnh 2 chiều (Encoder)',
+    title: 'BERT & PhoBERT — Chuyên Gia Đọc Hiểu Tiếng Việt',
+    input: 'Câu văn bản đã tách từ (ví dụ tiếng Việt: “Sản_phẩm rất tốt”).',
+    how: 'Đọc đồng thời từ trái sang phải và phải sang trái (Bidirectional Encoder), được huấn luyện bằng bài toán điền từ bị che (Masked Language Model).',
+    output: 'Vector hiểu sâu ngữ cảnh để phân loại cảm xúc, hỏi đáp, trích xuất thực thể.',
+    use: 'PhoBERT là lựa chọn hàng đầu cho bài toán hiểu tiếng Việt (như demo phân tích cảm xúc 12 câu trong trang web này).'
+  },
+  {
+    key: 'GPT',
+    badge: 'Sinh ngôn ngữ tự hồi quy (Decoder)',
+    title: 'GPT — Mô Hình Sáng Tạo & Đối Thoại',
+    input: 'Đoạn văn bản gợi ý (Prompt) của người dùng.',
+    how: 'Dùng Masked Self-Attention chỉ nhìn các từ phía trước để dự đoán xác suất từ tiếp theo hợp lý nhất, lặp lại liên tục để tạo thành cả bài viết.',
+    output: 'Câu trả lời hội thoại, bài luận, bản tóm tắt, mã nguồn lập trình...',
+    use: 'Trợ lý AI đa năng, Chatbot thông minh, viết nội dung và kết hợp RAG/AI Agents trong kỷ nguyên số.'
+  }
+];
+
+const PIPELINE_STEPS = [
+  {
+    step: 'Bước 1', name: 'Văn bản thô',
+    desc: 'Người dùng nhập câu đánh giá tự nhiên trên web, ứng dụng hoặc sàn thương mại điện tử.',
+    code: `raw_text = "Sản phẩm rất tốt, tôi rất hài lòng!!!"`
+  },
+  {
+    step: 'Bước 2', name: 'Tiền xử lý',
+    desc: 'Chuẩn hóa chữ viết, loại bỏ ký tự nhiễu thừa và (với PhoBERT) tách từ ghép tiếng Việt bằng dấu gạch dưới.',
+    code: `clean_text = "Sản_phẩm rất tốt , tôi rất hài_lòng"`
+  },
+  {
+    step: 'Bước 3', name: 'Tokenization',
+    desc: 'Bộ Tokenizer chuyển từng từ/từ phụ thành mã số ID (Token IDs) để mạng nơ-ron có thể tính toán.',
+    code: `tokens = ["<s>", "Sản_phẩm", "rất", "tốt", ",", "tôi", "rất", "hài_lòng", "</s>"]\ninput_ids = [0, 1421, 59, 214, 4, 70, 59, 1893, 2]`
+  },
+  {
+    step: 'Bước 4', name: 'Attention & PhoBERT',
+    desc: '12 tầng Transformer Encoder tính cơ chế Attention: từ “rất” tăng mạnh trọng số cho “tốt” và “hài_lòng”.',
+    code: `Attention("rất" → "hài_lòng") = 0.89\nAttention("Sản_phẩm" → "tốt") = 0.84\nhidden_vector = [0.42, -0.18, 0.91, ... (768 chiều)]`
+  },
+  {
+    step: 'Bước 5', name: 'Tính xác suất (Softmax)',
+    desc: 'Lớp phân loại tuyến tính + hàm Softmax chuyển vector 768 chiều thành xác suất của 3 nhãn cảm xúc.',
+    code: `P(POS - Tích cực)  = 0.992  (99.2%)\nP(NEU - Trung lập) = 0.005  (0.5%)\nP(NEG - Tiêu cực)  = 0.003  (0.3%)`
+  },
+  {
+    step: 'Bước 6', name: 'Kết quả & Đánh giá',
+    desc: 'Hệ thống trả về nhãn có xác suất cao nhất kèm điểm tin cậy, sau đó tổng hợp vào Ma trận nhầm lẫn & file CSV.',
+    code: `{\n  "label": "POS",\n  "score": 0.992,\n  "meaning": "Tích cực — Khách hàng hài lòng"\n}`
+  }
+];
+
+const SAMPLES = [
+  { text: 'Sản phẩm rất tốt, tôi rất hài lòng', truth: 'POS', pred: 'POS', score: 0.992 },
+  { text: 'Nhân viên nhiệt tình và thân thiện', truth: 'POS', pred: 'POS', score: 0.987 },
+  { text: 'Giao hàng nhanh, chất lượng tuyệt vời', truth: 'POS', pred: 'POS', score: 0.994 },
+  { text: 'Tôi rất thích ứng dụng này', truth: 'POS', pred: 'POS', score: 0.985 },
+  { text: 'Dịch vụ quá tệ', truth: 'NEG', pred: 'NEG', score: 0.991 },
+  { text: 'Sản phẩm bị hỏng, tôi rất thất vọng', truth: 'NEG', pred: 'NEG', score: 0.995 },
+  { text: 'Tôi không hài lòng với chất lượng', truth: 'NEG', pred: 'NEG', score: 0.989 },
+  { text: 'Giao hàng quá chậm', truth: 'NEG', pred: 'NEG', score: 0.981 },
+  { text: 'Sản phẩm có màu xanh', truth: 'NEU', pred: 'NEU', score: 0.964 },
+  { text: 'Đơn hàng được giao vào thứ hai', truth: 'NEU', pred: 'NEU', score: 0.971 },
+  { text: 'Cửa hàng mở cửa lúc tám giờ', truth: 'NEU', pred: 'NEU', score: 0.976 },
+  { text: 'Sản phẩm có ba kích thước', truth: 'NEU', pred: 'NEU', score: 0.968 }
+];
+
+// 1. Video + Live Chapter Companion
+const video = document.getElementById('storyVideo');
+const chapterButtons = document.getElementById('chapterButtons');
+let activeChapterIdx = 0;
+
+function updateCompanion(idx) {
+  activeChapterIdx = idx;
+  const ch = CHAPTERS[idx];
+  document.getElementById('compTag').textContent = `ĐANG XEM • ${ch.tag} / 12`;
+  document.getElementById('compTitle').textContent = ch.title;
+  document.getElementById('compSummary').textContent = ch.desc;
+  document.getElementById('compImpact').textContent = ch.impact;
+  document.getElementById('compTech').textContent = ch.tech;
+  document.querySelectorAll('.chapter-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+}
+
+function jumpToChapter(idx, autoPlay = true) {
+  const safeIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+  video.currentTime = CHAPTERS[safeIdx].time;
+  if (autoPlay) video.play().catch(() => {});
+  updateCompanion(safeIdx);
+}
+
+CHAPTERS.forEach((ch, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'chapter-btn' + (idx === 0 ? ' active' : '');
+  btn.textContent = `${ch.id}. ${ch.title}`;
+  btn.addEventListener('click', () => jumpToChapter(idx, true));
+  chapterButtons.appendChild(btn);
+});
+updateCompanion(0);
+
+document.getElementById('btnPrevChapter').addEventListener('click', () => jumpToChapter(activeChapterIdx - 1, true));
+document.getElementById('btnNextChapter').addEventListener('click', () => jumpToChapter(activeChapterIdx + 1, true));
+document.getElementById('btnPlayStory').addEventListener('click', () => {
+  video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  video.play().catch(() => {});
+});
+
+video.addEventListener('timeupdate', () => {
+  const t = video.currentTime;
+  let found = 0;
+  CHAPTERS.forEach((ch, idx) => { if (t >= ch.time - 0.5) found = idx; });
+  if (found !== activeChapterIdx) updateCompanion(found);
+});
+
+// 2. Chương 2: Click-to-reveal 8 Applications
+const appsGrid = document.getElementById('appsGrid');
+function selectApp(idx, scrollOnMobile = false) {
+  const a = APPS[idx];
+  document.querySelectorAll('.app-card').forEach((c, i) => c.classList.toggle('active', i === idx));
+  document.getElementById('appDetailIcon').textContent = a.icon;
+  document.getElementById('appDetailName').textContent = a.name;
+  document.getElementById('appDetailTags').innerHTML = a.tags.map(t => `<span class="tech-tag">${t}</span>`).join('');
+  document.getElementById('appDetailExplain').textContent = a.explain;
+  document.getElementById('appDetailInput').textContent = a.input;
+  document.getElementById('appDetailProcess').textContent = a.process;
+  document.getElementById('appDetailOutput').textContent = a.output;
+  document.getElementById('appDetailValue').textContent = a.value;
+
+  const panel = document.getElementById('appDetailPanel');
+  panel.style.animation = 'none';
+  void panel.offsetWidth;
+  panel.style.animation = 'fadeSlide 0.28s ease';
+  if (scrollOnMobile) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+APPS.forEach((a, idx) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'app-card';
+  btn.innerHTML = `
+    <div class="app-icon">${a.icon}</div>
+    <h3>${a.name}</h3>
+    <p>${a.short}</p>
+    <div class="app-cta">Bấm để xem AI làm gì →</div>
+  `;
+  btn.addEventListener('click', () => selectApp(idx, true));
+  appsGrid.appendChild(btn);
+});
+selectApp(0, false);
+
+// 3. Chương 3: AI Model Blueprints
+const archTabs = document.getElementById('archTabs');
+const archDetail = document.getElementById('archDetail');
+function renderArch(idx) {
+  const a = ARCHITECTURES[idx];
+  archDetail.innerHTML = `
+    <div class="arch-top">
+      <h3>${a.title}</h3>
+      <span class="badge">${a.badge}</span>
+    </div>
+    <div class="arch-grid-4">
+      <div class="arch-box"><div class="arch-box-title">📥 Đầu vào (Input)</div><p>${a.input}</p></div>
+      <div class="arch-box"><div class="arch-box-title">⚙️ Mô hình AI làm gì?</div><p>${a.how}</p></div>
+      <div class="arch-box"><div class="arch-box-title">📤 Đầu ra (Output)</div><p>${a.output}</p></div>
+      <div class="arch-box"><div class="arch-box-title">💡 Ứng dụng & Ghi chú</div><p>${a.use}</p></div>
+    </div>
+  `;
+  document.querySelectorAll('.arch-tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+}
+ARCHITECTURES.forEach((a, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'arch-tab';
+  btn.textContent = a.key;
+  btn.addEventListener('click', () => renderArch(idx));
+  archTabs.appendChild(btn);
+});
+renderArch(3);
+
+// 4. 6-Step NLP Pipeline Simulator
+const pipeStepsEl = document.getElementById('pipelineSteps');
+const pipeStageEl = document.getElementById('pipelineStage');
+function renderPipe(idx) {
+  const p = PIPELINE_STEPS[idx];
+  document.querySelectorAll('.pipe-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  pipeStageEl.innerHTML = `
+    <div>
+      <span class="badge" style="margin-bottom:8px">${p.step} / 6</span>
+      <h4 style="font-size:1.2rem; color:#fff; margin-bottom:8px">${p.name}</h4>
+      <p class="muted" style="color:#cbd5e1">${p.desc}</p>
+    </div>
+    <pre class="pipe-code">${p.code}</pre>
+  `;
+}
+PIPELINE_STEPS.forEach((p, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'pipe-btn';
+  btn.innerHTML = `<span>${p.step}</span><strong>${p.name}</strong>`;
+  btn.addEventListener('click', () => renderPipe(idx));
+  pipeStepsEl.appendChild(btn);
+});
+renderPipe(0);
+
+// 5. Storyboard Gallery (click jumps to that chapter in video!)
+const gallery = document.getElementById('storyboardGallery');
+CHAPTERS.forEach((ch, idx) => {
+  const card = document.createElement('div');
+  card.className = 'story-card';
+  card.innerHTML = `
+    <img src="${ch.img}" alt="${ch.title}" loading="lazy" />
+    <div class="story-card-body">
+      <div class="story-card-tag">${ch.tag} • Bấm để xem đoạn này</div>
+      <div class="story-card-title">${ch.title}</div>
+      <div class="story-card-desc">${ch.desc}</div>
+    </div>
+  `;
+  card.addEventListener('click', () => {
+    video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    jumpToChapter(idx, true);
+  });
+  gallery.appendChild(card);
+});
+
+// 6. PhoBERT Table, Confusion Matrix, Bar Chart & Live Tester
+const tbody = document.querySelector('#samplesTable tbody');
+SAMPLES.forEach((s, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${i + 1}</td>
+    <td>${s.text}</td>
+    <td><span class="pill pill-${s.truth}">${s.truth}</span></td>
+    <td><span class="pill pill-${s.pred}">${s.pred}</span></td>
+    <td><strong>${(s.score * 100).toFixed(1)}%</strong></td>
+  `;
+  tbody.appendChild(tr);
+});
+
+const labels = ['POS', 'NEG', 'NEU'];
+const cm = { POS: { POS: 0, NEG: 0, NEU: 0 }, NEG: { POS: 0, NEG: 0, NEU: 0 }, NEU: { POS: 0, NEG: 0, NEU: 0 } };
+const counts = { POS: 0, NEG: 0, NEU: 0 };
+SAMPLES.forEach(s => { cm[s.truth][s.pred]++; counts[s.pred]++; });
+
+const cmEl = document.getElementById('confusionMatrix');
+cmEl.innerHTML = `<div class="cm-head">Thật \\ Dự</div>` + labels.map(l => `<div class="cm-head">${l}</div>`).join('');
+labels.forEach(r => {
+  cmEl.innerHTML += `<div class="cm-head">${r}</div>`;
+  labels.forEach(c => {
+    const val = cm[r][c];
+    const alpha = val > 0 ? 0.25 + (val / 4) * 0.55 : 0.04;
+    cmEl.innerHTML += `<div class="cm-cell" style="background: rgba(56, 189, 248, ${alpha.toFixed(2)}); color: ${val > 0 ? '#fff' : '#64748b'}">${val}</div>`;
+  });
+});
+
+const barEl = document.getElementById('barChart');
+const colors = { POS: '#10b981', NEG: '#f43f5e', NEU: '#60a5fa' };
+labels.forEach(l => {
+  const pct = (counts[l] / SAMPLES.length) * 100;
+  barEl.innerHTML += `
+    <div class="bar-row">
+      <span class="pill pill-${l}">${l}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${colors[l]}"></div></div>
+      <strong>${counts[l]} câu</strong>
+    </div>
+  `;
+});
+
+const POS_WORDS = ['tốt', 'hài lòng', 'nhiệt tình', 'thân thiện', 'nhanh', 'tuyệt vời', 'thích', 'đẹp', 'xuất sắc', 'chất lượng', 'ưng ý', 'hay', 'ok', 'ổn', 'tuyệt', 'đáng tiền'];
+const NEG_WORDS = ['tệ', 'hỏng', 'thất vọng', 'chậm', 'kém', 'xấu', 'lỗi', 'buồn', 'bực', 'ghét', 'đắt', 'tồi', 'dở', 'chán', 'không hài lòng', 'không tốt', 'không thích', 'quá tệ'];
+
+function analyzeVietnameseSentiment(text) {
+  const lower = text.toLowerCase();
+  let posScore = 0, negScore = 0;
+  NEG_WORDS.forEach(w => { if (lower.includes(w)) negScore += w.includes(' ') ? 2 : 1; });
+  POS_WORDS.forEach(w => { if (lower.includes(w) && !lower.includes('không ' + w)) posScore += 1; });
+  if (negScore > posScore) return { label: 'NEG', name: 'Tiêu cực', score: Math.min(0.99, 0.84 + negScore * 0.05) };
+  if (posScore > negScore) return { label: 'POS', name: 'Tích cực', score: Math.min(0.99, 0.85 + posScore * 0.04) };
+  return { label: 'NEU', name: 'Trung lập', score: 0.91 };
+}
+
+const liveInput = document.getElementById('liveInput');
+const liveResult = document.getElementById('liveResult');
+function runLiveAnalysis() {
+  const text = liveInput.value.trim();
+  if (!text) return;
+  const res = analyzeVietnameseSentiment(text);
+  liveResult.classList.remove('hidden');
+  liveResult.innerHTML = `
+    <div>
+      <div class="muted" style="font-size:0.82rem">Kết quả phân loại cảm xúc:</div>
+      <div style="font-size:1.1rem; margin-top:4px;"><span class="pill pill-${res.label}">${res.label} — ${res.name}</span></div>
+    </div>
+    <div style="text-align:right">
+      <div class="muted" style="font-size:0.82rem">Điểm tin cậy mô phỏng</div>
+      <strong style="font-size:1.25rem; color:#38bdf8">${(res.score * 100).toFixed(1)}%</strong>
+    </div>
+  `;
+}
+
+document.getElementById('btnAnalyze').addEventListener('click', runLiveAnalysis);
+liveInput.addEventListener('keydown', e => { if (e.key === 'Enter') runLiveAnalysis(); });
+document.querySelectorAll('.chip').forEach(ch => {
+  ch.addEventListener('click', () => { liveInput.value = ch.dataset.text; runLiveAnalysis(); });
+});
+
+document.getElementById('btnExportCsv').addEventListener('click', () => {
+  const header = 'Van_ban,Nhan_that,Du_doan,Diem_tin_cay\n';
+  const rows = SAMPLES.map(s => `"${s.text.replace(/"/g, '""')}",${s.truth},${s.pred},${s.score.toFixed(4)}`).join('\n');
+  const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ket_qua_nlp.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+</script>
+</body>
+</html>
